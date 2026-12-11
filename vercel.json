@@ -4,6 +4,7 @@
   "buildCommand": null,
   "outputDirectory": ".",
   "rewrites": [
-    { "source": "/", "destination": "/index.html" }
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/resume.pdf", "destination": "/Yadav_Khushboo_Resume.pdf" }
   ]
 }

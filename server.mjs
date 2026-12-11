@@ -8,7 +8,7 @@ import { POST as handleContact } from './app/api/contact/route.js';
 const root = fileURLToPath(new URL('.', import.meta.url));
 loadEnvFile(join(root, '.env.local'));
 const port = Number(process.env.PORT || 3000);
-const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.xml': 'application/xml; charset=utf-8' };
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.pdf': 'application/pdf', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.xml': 'application/xml; charset=utf-8' };
 const hits = new Map();
 
 function loadEnvFile(filePath) {
@@ -58,8 +58,8 @@ createServer(async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return reply(res, 405, { error: 'Method not allowed.' });
   let pathname;
   try { pathname = decodeURIComponent(url.pathname); } catch { return reply(res, 400, { error: 'Invalid path.' }); }
-  const publicFiles = new Set(['index.html', 'styles.css', 'script.js', 'favicon.svg', 'og-image.svg', 'robots.txt']);
-  const publicPath = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  const publicFiles = new Set(['index.html', 'styles.css', 'script.js', 'favicon.svg', 'og-image.svg', 'robots.txt', 'Yadav_Khushboo_Resume.pdf']);
+  const publicPath = pathname === '/' ? 'index.html' : pathname === '/resume.pdf' ? 'Yadav_Khushboo_Resume.pdf' : pathname.replace(/^\/+/, '');
   if (!publicFiles.has(publicPath)) return reply(res, 404, { error: 'Not found.' });
   const candidate = normalize(join(root, publicPath));
   if (!candidate.startsWith(root)) return reply(res, 403, { error: 'Forbidden.' });
@@ -67,7 +67,10 @@ createServer(async (req, res) => {
     const info = await stat(candidate);
     if (!info.isFile()) return reply(res, 404, { error: 'Not found.' });
     const content = await readFile(candidate);
-    res.writeHead(200, { 'Content-Type': mime[extname(candidate)] || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+    const ext = extname(candidate);
+    const headers = { 'Content-Type': mime[ext] || 'application/octet-stream', 'Content-Length': String(content.length), 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin' };
+    if (ext === '.pdf') headers['Content-Disposition'] = 'attachment; filename="Khushboo_Yadav_Resume.pdf"';
+    res.writeHead(200, headers);
     res.end(req.method === 'HEAD' ? undefined : content);
   } catch { reply(res, 404, { error: 'Not found.' }); }
 }).listen(port, () => console.log(`Khushboo's portfolio is running at http://localhost:${port}`));
